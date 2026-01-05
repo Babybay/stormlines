@@ -1,0 +1,24 @@
+
+> stormlines-contractor@0.1.0 build
+> next build
+
+▲ Next.js 16.1.1 (Turbopack)
+- Environments: .env.local, .env
+
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead. Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.2s
+  Running TypeScript ...
+Failed to compile.
+
+./app/portal/dashboard/advisory/page.tsx:12:39
+Type error: Property 'meetingNote' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+
+[0m [90m 10 |[39m     [36mconst[39m userId [33m=[39m (session[33m.[39muser [36mas[39m any)[33m.[39mid[33m;[39m
+ [90m 11 |[39m
+[31m[1m>[22m[39m[90m 12 |[39m     [36mconst[39m meetingNotes [33m=[39m [36mawait[39m prisma[33m.[39mmeetingNote[33m.[39mfindMany({
+ [90m    |[39m                                       [31m[1m^[22m[39m
+ [90m 13 |[39m         where[33m:[39m { userId[33m:[39m userId }[33m,[39m
+ [90m 14 |[39m         orderBy[33m:[39m { date[33m:[39m [32m'desc'[39m }[33m,[39m
+ [90m 15 |[39m         take[33m:[39m [35m5[39m[0m
+Next.js build worker exited with code: 1 and signal: null

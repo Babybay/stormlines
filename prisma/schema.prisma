@@ -1,0 +1,125 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  password  String   // In a real app, hash this!
+  role      UserRole      @default(CLIENT)
+  clientType ClientType?  @default(PERSONAL)
+  projects  Project[]
+  invoices      Invoice[]
+  meetingNotes  MeetingNote[]
+  complianceDocs ComplianceDoc[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+enum UserRole {
+  ADMIN
+  CLIENT
+  CONTRACTOR
+}
+
+model Project {
+  id          String        @id @default(cuid())
+  title       String
+  description String?
+  status      ProjectStatus @default(INQUIRY)
+  clientId    String
+  client      User          @relation(fields: [clientId], references: [id])
+  estimates   Estimate[]
+  proposals   Proposal[]
+  documents   Document[]
+  invoices    Invoice[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Document {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+  title     String
+  type      String   // PDF, IMAGE, ETC
+  url       String
+  createdAt DateTime @default(now())
+}
+
+enum ProjectStatus {
+  INQUIRY
+  ESTIMATING
+  PROPOSAL_SENT
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+}
+
+model Estimate {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+  type      String   // Luxury, Renovation, etc.
+  details   Json     // Store flexible inputs
+  minCost   Float
+  maxCost   Float
+  status    String   @default("Pending")
+  createdAt DateTime @default(now())
+}
+
+model Proposal {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+  content   String   @db.Text
+  status    String   // PENDING, ACCEPTED, REJECTED
+  createdAt DateTime @default(now())
+}
+
+enum ClientType {
+  PERSONAL
+  BUSINESS
+  CORPORATE
+}
+
+model Invoice {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  projectId   String?
+  project     Project? @relation(fields: [projectId], references: [id])
+  amount      Float
+  status      String   // PAID, PENDING, OVERDUE
+  dueDate     DateTime
+  pdfUrl      String?
+  createdAt   DateTime @default(now())
+}
+
+model MeetingNote {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  title       String
+  content     String   @db.Text
+  date        DateTime
+  createdAt   DateTime @default(now())
+}
+
+model ComplianceDoc {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  title       String
+  status      String   // APPROVED, PENDING, REJECTED
+  url         String?
+  createdAt   DateTime @default(now())
+}
